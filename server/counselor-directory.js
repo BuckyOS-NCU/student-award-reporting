@@ -77,13 +77,16 @@ export function createCounselorDirectory({ env = process.env, fetchImpl = global
     return relationList(payload);
   }
 
-  async function subjectsForCounselor(counselorId) {
+  async function scopeForCounselor(counselorId) {
     if (typeof counselorId !== 'string' || !/^[A-Za-z0-9_.-]{1,64}$/u.test(counselorId)) {
       fail(403, 'COUNSELOR_ID_MISSING', '当前教职工身份缺少有效辅导员工号。');
     }
     const cached = cache.get(counselorId);
-    if (cached && cached.expires > now()) return new Set(cached.subjects);
+    if (cached && cached.expires > now()) {
+      return { subjects: new Set(cached.subjects), students: new Map(cached.students) };
+    }
     const subjects = new Set();
+    const students = new Map();
     let page = 1;
     let totalPages = 1;
     while (page <= totalPages && page <= maxPages) {
@@ -91,7 +94,11 @@ export function createCounselorDirectory({ env = process.env, fetchImpl = global
       for (const row of list) {
         if (row?.deleted === true || !rowHasCounselor(row, counselorId)) continue;
         if (typeof row.studentId === 'string' && /^[A-Za-z0-9_.-]{1,64}$/u.test(row.studentId)) {
-          subjects.add(subjectDigest(row.studentId));
+          const subject = subjectDigest(row.studentId);
+          subjects.add(subject);
+          const displayName = typeof row.studentName === 'string' && row.studentName.trim()
+            ? row.studentName.trim() : '认证学生';
+          students.set(subject, { displayName, studentNo: row.studentId });
         }
       }
       const reported = Number(data.totalPages);
@@ -102,12 +109,17 @@ export function createCounselorDirectory({ env = process.env, fetchImpl = global
       page += 1;
     }
     if (page <= totalPages) fail(503, 'COUNSELOR_RELATION_TOO_LARGE', '辅导员关系数据量超出单次审核范围。');
-    cache.set(counselorId, { subjects: new Set(subjects), expires: now() + cacheTtl });
-    return subjects;
+    cache.set(counselorId, { subjects: new Set(subjects), students: new Map(students), expires: now() + cacheTtl });
+    return { subjects, students };
+  }
+
+  async function subjectsForCounselor(counselorId) {
+    return (await scopeForCounselor(counselorId)).subjects;
   }
 
   return {
     ready,
+    scopeForCounselor,
     subjectsForCounselor,
     clear(counselorId) { if (counselorId) cache.delete(counselorId); else cache.clear(); }
   };

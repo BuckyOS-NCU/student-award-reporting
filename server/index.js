@@ -147,9 +147,10 @@ export async function createApp({
     }
     const isTrialAdmin = ssoBusinessPath && session.identity === 'superadmin' && ['counselor', 'exporter'].includes(session.role);
     const needsCounselorScope = ssoBusinessPath && session.role === 'counselor' && !isTrialAdmin && Boolean(review || report || proof);
-    const counselorSubjects = needsCounselorScope
-      ? await counselorDirectory.subjectsForCounselor(session.relationKey)
+    const counselorScope = needsCounselorScope
+      ? await counselorDirectory.scopeForCounselor(session.relationKey)
       : null;
+    const counselorSubjects = counselorScope?.subjects ?? null;
     const assigned = row => ssoBusinessPath
       ? (isTrialAdmin || counselorSubjects?.has(row.ownerSubject) === true) && visibleToCounselor.includes(row.status)
       : roster.assigned(session, row.ownerSubject) && visibleToCounselor.includes(row.status);
@@ -172,7 +173,8 @@ export async function createApp({
       const records = all.filter(r => url.searchParams.get('scope') === 'all' || r.status === 'submitted').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       const students = {};
       for (const row of records) {
-        students[row.ownerSubject] = { displayName: '认证学生', studentNo: '认证主体' };
+        students[row.ownerSubject] = counselorScope?.students.get(row.ownerSubject)
+          ?? { displayName: '认证学生', studentNo: '认证主体' };
       }
       return json(response, 200, { records: records.map(view), students });
     }
@@ -181,7 +183,8 @@ export async function createApp({
       if (!Object.hasOwn(achievementTypes, type)) fail(404, '成果类别不存在。');
       const rows = list().filter(r => r.type === type && assigned(r) && exportStatuses.includes(r.status)).map(reviewCopy);
       const studentsForExport = ssoBusinessPath
-        ? new Map(rows.map(row => [row.ownerSubject, { displayName: '认证学生', studentNo: '认证主体' }]))
+        ? new Map(rows.map(row => [row.ownerSubject,
+          counselorScope?.students.get(row.ownerSubject) ?? { displayName: '认证学生', studentNo: '认证主体' }]))
         : roster.students;
       const file = await makeWorkbook(type, rows, studentsForExport, templateDirectory);
       const filename = encodeURIComponent((ssoBusinessPath ? '成果测试-' : '演示-') + achievementTypes[type].template);

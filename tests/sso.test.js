@@ -206,7 +206,7 @@ test('正式辅导员只看到关系接口返回的学生，签名和查询范�
     assert.equal(headers.get('X-Open-Signature'), expected);
     return Response.json({ code: '200', data: {
       page: 1, size: 2000, total: '1', totalPages: 1,
-      list: [{ studentId: profiles.student.userId, counselorId: profiles.employee.userId, deleted: false }]
+      list: [{ studentId: profiles.student.userId, studentName: '关系内学生', counselorId: profiles.employee.userId, deleted: false }]
     } });
   };
   const { api, begin } = await harness(t, {
@@ -240,6 +240,10 @@ test('正式辅导员只看到关系接口返回的学生，签名和查询范�
   const records = JSON.parse(queue.text).records;
   assert.equal(records.length, 1);
   assert.equal(records[0].fields.paperName, '关系范围内成果');
+  const reviewStudents = JSON.parse(queue.text).students;
+  assert.deepEqual(reviewStudents[records[0].ownerSubject], {
+    displayName: '关系内学生', studentNo: profiles.student.userId
+  });
   assert.equal(relationCalls.length, 1);
   const request = relationCalls[0];
   const query = new URL(request.url).searchParams;
