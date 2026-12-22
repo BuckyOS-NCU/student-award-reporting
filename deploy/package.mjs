@@ -23,7 +23,10 @@ const files = {};
 for (const name of [...sources, ...templates.map(name => `资料/报表模板/${name}`)].sort()) {
   const source = resolve(root, name);
   if (!(await lstat(source)).isFile()) throw new Error(`预期为独立文件 ${name}`);
-  files[name.replace('资料/报表模板/', 'templates/')] = await readFile(source);
+  const bytes = await readFile(source);
+  files[name.replace('资料/报表模板/', 'templates/')] = /\.(?:js|mjs|json|css|html|svg)$/u.test(name)
+    ? Buffer.from(bytes.toString('utf8').replace(/\r\n/gu, '\n'))
+    : bytes;
 }
 for (const dependency of ['fflate', 'pdf-lib']) {
   const folder = 'node_modules/' + dependency;
