@@ -307,6 +307,9 @@ test('normal startup exposes exactly two radio accounts and only local config co
   assert.ok(config.passwordHint);
   assert.ok(!html.includes(config.passwordHint));
   assert.ok(!(await (await api('/app.js')).text()).includes(config.passwordHint));
+  const styles = await (await api('/styles.css')).text();
+  assert.match(styles, /\.login-button\s*\{[^}]*display:\s*flex/);
+  assert.match(styles, /\.login-button\s*\{[^}]*text-decoration:\s*none/);
 });
 
 test('account maps to role on the server, and a role alone never logs in', async (t) => {

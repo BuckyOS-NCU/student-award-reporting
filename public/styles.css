@@ -66,7 +66,8 @@ fieldset small { display: block; font-size: 12px; color: #5a6e8b; font-family: s
 .hint { margin-top: 8px; color: var(--muted); font-size: 13px; justify-content: space-between; gap: 6px; }
 .hint code { font-size: 14px; color: var(--ink); }
 .hint button { font-size: 13px; }
-.login-button { width: 100%; min-height: 46px; margin-top: 20px; font-size: 16px; }
+.login-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 20px; font-size: 16px; text-decoration: none; }
+.login-button:hover, .login-button:focus, .login-button:visited { text-decoration: none; }
 .signin .notice { border-top: 1px solid #e6edf5; padding-top: 16px; }
 #workspace { align-self: start; margin: 38px 0; }
 .heading { justify-content: space-between; margin-bottom: 24px; }
