@@ -72,10 +72,13 @@ async function showWorkspace(identity) {
   $('main-action').disabled = student();
   $('login').hidden = true;
   $('workspace').hidden = $('logout').hidden = $('identity').hidden = false;
-  $('identity').textContent = identity.businessTest && identity.testPersona ? `${identity.displayName} · 验收模拟` : identity.displayName;
+  const roleLabel = identity.roleLabel ? ` · ${identity.roleLabel}` : '';
+  $('identity').textContent = identity.businessTest && identity.testPersona
+    ? `${identity.displayName}${roleLabel} · 验收模拟` : `${identity.displayName}${roleLabel}`;
   const exporter = identity.role === 'exporter';
   $('workspace-title').textContent = student() ? '我的成果' : exporter ? '统计导出' : '成果审核';
-  $('scope').textContent = student() ? `${identity.displayName} · ${identity.studentNo}` : `${identity.displayName} · 当前测试服务的${exporter ? '统计和导出记录' : '全部提交记录'}`;
+  const ownInfo = `${identity.displayName}${roleLabel}${identity.studentNo ? ` · ${identity.studentNo}` : ''}`;
+  $('scope').textContent = student() ? ownInfo : `${ownInfo} · 当前测试服务的${exporter ? '统计和导出记录' : '全部提交记录'}`;
   $('main-action').textContent = student() ? '＋ 新增成果' : '导出报表';
   $('search').placeholder = student() ? '搜索成果名称' : '搜索成果名称、姓名或学号';
   $('search').value = '';

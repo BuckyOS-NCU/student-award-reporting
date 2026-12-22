@@ -106,7 +106,8 @@ test('统一认证学生可填写成果，提交记录按认证主体隔离，�
   const firstSession = JSON.parse((await api('/api/session', firstCookie)).text);
   assert.equal(firstSession.identity, 'student');
   assert.equal(firstSession.demo, false);
-  assert.equal(firstSession.displayName, '认证学生');
+  assert.equal(firstSession.displayName, profiles.student.realName);
+  assert.equal(firstSession.roleLabel, '学生');
   assert.equal(firstSession.businessTest, true);
   assert.equal(firstSession.subject, undefined);
   const options = JSON.parse((await api('/api/records?include=fieldOptions', firstCookie)).text).fieldOptions;
@@ -115,7 +116,7 @@ test('统一认证学生可填写成果，提交记录按认证主体隔离，�
     body: { type: 'competition', fields: { competitionType: 'A级学科竞赛', competitionName: '全国大学生数学建模竞赛' }, submit: true } });
   assert.equal(mismatch.status, 400);
   assert.equal(JSON.parse(mismatch.text).code, 'INVALID_RECORD');
-  assert.match(firstSession.studentNo, /^认证编号/);
+  assert.equal(firstSession.studentNo, '学号 ****234');
   assert.equal((await api('/api/demo/login', firstCookie, { method: 'POST' })).status, 503);
   const created = await api('/api/records', firstCookie, { method: 'POST', csrfToken: firstSession.csrfToken,
     body: { type: 'paper', fields: { paperName: '测试填报论文', journal: '测试刊物' }, submit: true } });
@@ -235,6 +236,9 @@ test('正式辅导员只看到关系接口返回的学生，签名和查询范�
   const counselorCookie = await login();
   const counselorSession = JSON.parse((await api('/api/session', counselorCookie)).text);
   assert.equal(counselorSession.role, 'counselor');
+  assert.equal(counselorSession.displayName, profiles.employee.realName);
+  assert.equal(counselorSession.roleLabel, '辅导员');
+  assert.equal(counselorSession.studentNo, '工号 ****678');
   const queue = await api('/api/reviews?scope=all', counselorCookie);
   assert.equal(queue.status, 200);
   const records = JSON.parse(queue.text).records;

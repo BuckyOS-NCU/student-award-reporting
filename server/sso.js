@@ -48,13 +48,15 @@ function authorizedIdentity(data, env, businessEnabled = false, relationshipEnab
   const identity = administrator ? 'superadmin' : student ? 'student' : 'employee';
   const maskedId = userId.length > 4 ? '****' + userId.slice(-3) : '****';
   const counselor = teacher && relationshipEnabled;
+  const ownName = realName.trim();
   const principal = businessEnabled && (student || administrator || counselor) ? {
     role: student ? 'student' : 'counselor',
     subject: digest(userId),
     rootSubject: digest(userId),
-    displayName: student ? '认证学生' : '成果系统超级管理员',
-    studentNo: student ? `认证编号 ${maskedId}` : null,
-    ...(counselor ? { relationKey: userId, displayName: '认证辅导员' } : {})
+    displayName: student || counselor ? ownName : '成果系统超级管理员',
+    roleLabel: student ? '学生' : counselor ? '辅导员' : '超级管理员',
+    studentNo: student ? `学号 ${maskedId}` : counselor ? `工号 ${maskedId}` : null,
+    ...(counselor ? { relationKey: userId } : {})
   } : null;
   return { identity, maskedId, ttl: Math.min(7200, expiresIn), grant: administrator ? digest(userId) : null, principal };
 }
@@ -191,7 +193,7 @@ export function createSchoolLogin({ publicOrigin, cookiePath, secureCookie, now,
       sessions.set(digest(token), {
         grant, principal, expires: now() + ttl * 1000,
         view: { identity, maskedId, demo: false, csrfToken: random(),
-          ...(principal ? { role: principal.role, displayName: principal.displayName, studentNo: principal.studentNo,
+          ...(principal ? { role: principal.role, displayName: principal.displayName, roleLabel: principal.roleLabel, studentNo: principal.studentNo,
             businessTest: true } : {}) }
       });
       res.appendHeader('Set-Cookie', cookie('achievement_sso', token, ttl));
@@ -225,14 +227,15 @@ export function createSchoolLogin({ publicOrigin, cookiePath, secureCookie, now,
       const rootSubject = record.principal.rootSubject ?? record.principal.subject;
       const studentRole = role === 'student';
       const displayName = studentRole ? '验收模拟学生' : role === 'exporter' ? '验收统计导出员' : '验收模拟辅导员';
+      const roleLabel = studentRole ? '学生' : role === 'exporter' ? '统计导出员' : '辅导员';
       const studentNo = studentRole ? '验收模拟学号' : null;
       record.principal = {
-        ...record.principal, role,
+        ...record.principal, role, roleLabel,
         subject: studentRole ? digest(`${rootSubject}:acceptance-student`) : rootSubject,
         rootSubject, displayName, studentNo
       };
       record.view = {
-        ...record.view, role, displayName, studentNo,
+        ...record.view, role, roleLabel, displayName, studentNo,
         testPersona: role, businessTest: true
       };
       return json(res, 200, record.view);
@@ -260,6 +263,7 @@ export function createSchoolLogin({ publicOrigin, cookiePath, secureCookie, now,
       subject: principal.subject,
       rootSubject: principal.rootSubject,
       displayName: principal.displayName,
+      roleLabel: principal.roleLabel,
       studentNo: principal.studentNo,
       ...(principal.relationKey ? { relationKey: principal.relationKey } : {})
     } : null;
