@@ -1,0 +1,47 @@
+# 139 统一认证联调。仅用于学生成果专属服务。
+[Unit]
+Description=Student achievements - identity verification only
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ncu-student-achievements-test
+Group=ncu-student-achievements-test
+WorkingDirectory=/opt/ncu-student-achievements-test/current
+UMask=0077
+Environment=NODE_ENV=production
+Environment=APP_MODE=sso
+Environment=HOST=127.0.0.1
+Environment=PORT=6722
+Environment=COOKIE_SECURE=true
+Environment=COOKIE_PATH=/student-achievements-test/
+Environment=PUBLIC_ORIGIN=https://139.196.234.199
+Environment=ACHIEVEMENTS_IAADP_APPROVED=true
+Environment=ACHIEVEMENTS_IAADP_MODE=cas
+Environment=ACHIEVEMENTS_IAADP_CALLBACK_URL=https://139.196.234.199/student-achievements-test/api/auth/callback
+# Only the two approved IAADP settings are bound at startup. No portal database or session settings.
+EnvironmentFile=-/run/ncu-student-achievements-sso.env
+# Optional single-account grant for this application. Keep this file root-owned (0600).
+EnvironmentFile=-/etc/ncu-student-achievements-test/administrator.env
+ExecStartPre=+/usr/bin/python3 -IB /etc/ncu-student-achievements-test/bind-client.py
+ExecStartPost=+/usr/bin/unlink /run/ncu-student-achievements-sso.env
+ExecStopPost=+/usr/bin/rm -f /run/ncu-student-achievements-sso.env
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+InaccessiblePaths=-/var/lib/ncu-student-achievements-test
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174996">
+  <title>学生成果填报系统 · 演示</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <div class="brand"><img src="./mark.svg" alt="" width="39" height="39"><span>学生成果填报系统</span></div>
+    <div class="account"><span id="environment">演示环境</span><span id="identity" hidden></span><button id="role-switch" class="quiet" hidden>切换测试身份</button><button id="logout" class="quiet" hidden>退出登录</button></div>
+  </div></header>
+  <main>
+    <div id="startup" role="status">正在加载…</div>
+    <section id="login" hidden>
+      <div class="split">
+        <div class="welcome">
+          <div><h1>学生成果填报与审核</h1><p>核对已有成果，补充遗漏信息。<br>提交后可随时查看辅导员的审核意见。</p></div>
+          <img src="./campus.svg" alt="" width="600" height="310">
+        </div>
+        <div class="signin">
+          <h2>账号登录</h2>
+          <p class="muted">选择演示账号，体验对应的工作台。</p>
+          <form id="demo-login-form" method="post" autocomplete="off">
+            <fieldset><legend class="sr-only">选择演示账号</legend>
+              <label><input type="radio" name="account" value="student-demo" checked><span><strong>学生</strong><small>student-demo</small></span></label>
+              <label><input type="radio" name="account" value="counselor-demo"><span><strong>辅导员</strong><small>counselor-demo</small></span></label>
+            </fieldset>
+            <label class="label" for="demo-password">演示密码</label>
+            <div class="password"><input type="password" id="demo-password" autocomplete="off" required maxlength="256" placeholder="请输入演示密码"><button id="reveal" type="button" class="text-btn" aria-label="显示密码">显示</button></div>
+            <div class="hint" id="password-hint" hidden><span>本地体验密码 <code id="password-example"></code></span><button type="button" id="fill-password" class="text-btn">一键填入</button></div>
+            <p id="login-error" role="alert" class="error"></p>
+            <button class="primary login-button" type="submit">登录</button>
+          </form>
+          <p class="notice">仅供虚构数据演示，请勿输入学校账号密码或真实学生信息。</p>
+        </div>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <div class="heading"><div><h1 id="workspace-title"></h1><p id="scope" class="muted"></p></div><button class="primary" id="main-action"></button></div>
+      <div class="list-panel">
+        <div id="filters" class="tabs" aria-label="按状态筛选"></div>
+        <div class="tools">
+          <label class="search"><span class="sr-only">搜索成果</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜索成果名称" maxlength="100"></label>
+          <select id="type-filter" aria-label="按成果类型筛选"></select>
+          <button class="quiet" id="refresh">刷新</button>
+        </div>
+        <div id="record-list"></div>
+        <div id="pager" hidden><span id="page-label"></span><button class="quiet" id="prev">上一页</button><button class="quiet" id="next">下一页</button></div>
+      </div>
+      <p class="notice" id="workspace-note">请勿填入不应进入当前环境的敏感材料。</p>
+      <p id="message" role="status" hidden></p>
+    </section>
+  </main>
+  <footer>南昌大学学生成果填报系统 · 本地演示环境</footer>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="dialog-head"><h2 id="panel-title"></h2><button type="button" class="close" id="close-dialog" aria-label="关闭">×</button></div>
+    <div id="panel-body"></div>
+    <p id="panel-error" role="alert" class="error"></p>
+    <div id="panel-actions"></div>
+  </dialog>
+</body>
+</html>

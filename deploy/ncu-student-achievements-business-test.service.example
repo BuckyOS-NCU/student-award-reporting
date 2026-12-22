@@ -1,0 +1,51 @@
+# 139 统一认证业务测试。提交内容只进入成果系统测试服务。
+[Unit]
+Description=Student achievements authenticated business test
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ncu-student-achievements-test
+Group=ncu-student-achievements-test
+WorkingDirectory=/opt/ncu-student-achievements-test/current
+StateDirectory=ncu-student-achievements-test
+StateDirectoryMode=0700
+UMask=0077
+Environment=NODE_ENV=production
+Environment=APP_MODE=sso-trial
+Environment=HOST=127.0.0.1
+Environment=PORT=6722
+Environment=COOKIE_SECURE=true
+Environment=COOKIE_PATH=/student-award-reporting/
+Environment=PUBLIC_ORIGIN=https://139.196.234.199
+Environment=DATA_PATH=/var/lib/ncu-student-achievements-test/business-test-records.json
+Environment=TEMPLATE_DIRECTORY=/opt/ncu-student-achievements-test/current/templates
+Environment=DEMO_EXPORT_STATUSES=approved
+Environment=ACHIEVEMENTS_IAADP_APPROVED=true
+Environment=ACHIEVEMENTS_IAADP_MODE=cas
+Environment=ACHIEVEMENTS_COUNSELOR_RELATION_ENABLED=true
+Environment=IAADP_OPEN_API_BASE_URL=https://iaa.ncu.edu.cn
+Environment=ACHIEVEMENTS_IAADP_CALLBACK_URL=https://139.196.234.199/student-award-reporting/api/auth/callback
+EnvironmentFile=-/run/ncu-student-achievements-sso.env
+EnvironmentFile=-/etc/ncu-student-achievements-test/administrator.env
+ExecStartPre=+/usr/bin/python3 -IB /etc/ncu-student-achievements-test/bind-client.py
+ExecStartPost=+/usr/bin/unlink /run/ncu-student-achievements-sso.env
+ExecStopPost=+/usr/bin/rm -f /run/ncu-student-achievements-sso.env
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

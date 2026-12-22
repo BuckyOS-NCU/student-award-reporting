@@ -1,0 +1,21 @@
+# 未应用。仅供指定 IP 的 HTTPS 站点使用，默认只准回环测试。
+location = /student-achievements-test { return 308 /student-achievements-test/; }
+location ^~ /student-achievements-test/ {
+    allow 127.0.0.1;
+    allow ::1;
+    # 如需外部测试，仅在此加入经授权的测试来源地址，保留最后的拒绝规则。
+    deny all;
+
+    client_max_body_size 64k;
+    access_log off;
+    proxy_cache off;
+    proxy_pass http://127.0.0.1:6722/;
+    proxy_pass_request_headers off;
+    proxy_set_header Host 139.196.234.199;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Content-Type $content_type;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header X-CSRF-Token $http_x_csrf_token;
+    proxy_set_header Cookie "achievement_demo=$cookie_achievement_demo";
+}

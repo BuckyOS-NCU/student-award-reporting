@@ -1,0 +1,48 @@
+# HTTPS 统一认证入口，仅与 APP_MODE=sso 配套。
+location = /student-achievements-test {
+    access_log off;
+    error_log /dev/null crit;
+    if ($scheme != https) { return 403; }
+    if ($server_port != 443) { return 403; }
+    if ($host != 139.196.234.199) { return 421; }
+    if ($http_host != 139.196.234.199) { return 421; }
+    return 308 https://139.196.234.199/student-achievements-test/;
+}
+location ^~ /student-achievements-test/ {
+    access_log off;
+    # 错误日志可能带完整回调 URL，此路径不记录原始错误行。
+    error_log /dev/null crit;
+    if ($scheme != https) { return 403; }
+    if ($server_port != 443) { return 403; }
+    if ($host != 139.196.234.199) { return 421; }
+    if ($http_host != 139.196.234.199) { return 421; }
+    # 只放行身份核验页、页面资源和认证接口，业务与演示路由均不转发。
+    if ($uri !~ "^/student-achievements-test/(?:index\.html|sso\.(?:js|css)|styles\.css|(?:campus|mark)\.svg|api/(?:config|session|logout|auth/(?:login|callback)))?$") { return 404; }
+    # Auth-only HTTPS entry. The application exposes no demo, data or export APIs.
+
+    # 按区分大小写的完整名称挑选会话和认证流程 Cookie。
+    set $achievement_cookies "";
+    set $achievement_separator "";
+    if ($http_cookie ~ "(?:^|;[[:blank:]]*)achievement_sso=([A-Za-z0-9_-]{1,256})(?:;|$)") {
+        set $achievement_cookies "achievement_sso=$1";
+        set $achievement_separator "; ";
+    }
+    if ($http_cookie ~ "(?:^|;[[:blank:]]*)achievement_flow=([A-Za-z0-9_-]{1,256})(?:;|$)") {
+        set $achievement_cookies "${achievement_cookies}${achievement_separator}achievement_flow=$1";
+    }
+
+    client_max_body_size 16k;
+    proxy_cache off;
+    proxy_buffering off;
+    proxy_pass http://127.0.0.1:6722/;
+    proxy_pass_request_headers off;
+    proxy_set_header Host 139.196.234.199;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Content-Type $content_type;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header Accept $http_accept;
+    proxy_set_header X-CSRF-Token $http_x_csrf_token;
+    proxy_set_header Cookie $achievement_cookies;
+    proxy_redirect off;
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174996">
+  <meta name="referrer" content="no-referrer">
+  <title>学校统一认证 · 学生成果填报系统</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./sso.css">
+  <script type="module" src="./sso.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="./mark.svg" width="39" height="39" alt=""><span>学生成果填报系统</span></div>
+      <span id="environment">认证联调</span>
+    </div>
+  </header>
+  <main>
+    <section id="login" aria-labelledby="page-title">
+      <div class="split">
+        <div class="welcome">
+          <div>
+            <h1 id="page-title">学校统一身份认证</h1>
+            <p>本次联调仅核验在校身份。<br>成果填报和审核暂未开放。</p>
+          </div>
+          <img src="./campus.svg" alt="" width="600" height="310">
+        </div>
+        <div class="signin" aria-live="polite" aria-atomic="true">
+          <noscript>请启用浏览器的 JavaScript 后重新打开此页。</noscript>
+          <div id="loading" class="muted">正在检查认证状态…</div>
+          <div id="unavailable" hidden>
+            <h2>统一认证登录</h2>
+            <p class="muted">学校统一认证尚未配置。登记成果系统回调地址并配置客户端后，这里将开放登录。</p>
+            <button class="primary login-button" type="button" disabled>等待认证配置</button>
+            <p class="notice">请勿在本站输入学校账号或密码。</p>
+          </div>
+          <div id="entry" hidden>
+            <h2>统一认证登录</h2>
+            <p class="muted">前往学校认证页面完成身份核验，随后将自动返回本页。</p>
+            <p id="feedback" class="feedback" hidden></p>
+            <a id="sso-login" class="primary login-button" href="./api/auth/login">前往学校统一认证</a>
+            <p class="notice">请确认跳转地址为 <strong>iaa.ncu.edu.cn</strong>，仅在该域名引导的学校认证页面输入账号和密码。</p>
+          </div>
+          <div id="verified" hidden>
+            <h2><svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e1f5ed"/><path d="m7 12 3.5 3.5L17 9" stroke="#117454" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg>学校身份核验成功</h2>
+            <dl class="verification">
+              <div><dt>身份类别</dt><dd id="identity-kind"></dd></div>
+              <div><dt>人员编号</dt><dd id="masked-id" dir="ltr"></dd></div>
+            </dl>
+            <p id="verification-note" class="muted">本次核验不授予审核权限，系统尚无业务数据。</p>
+            <section id="management" aria-labelledby="management-title" hidden>
+              <div class="management-heading">
+                <h3 id="management-title">系统管理</h3>
+                <button id="refresh-management" class="text-btn" type="button" aria-label="刷新系统状态">刷新</button>
+              </div>
+              <p id="management-message" class="muted"></p>
+              <dl id="management-details" class="verification" hidden>
+                <div><dt>学校统一认证</dt><dd id="school-login"></dd></div>
+                <div><dt>当前有效会话</dt><dd id="active-sessions"></dd></div>
+                <div><dt>成果业务</dt><dd id="business-status"></dd></div>
+              </dl>
+              <p class="muted">本系统管理权限不包含正式学生数据访问权，也不授予辅导员审核权限。审核范围由学校另行授权。</p>
+            </section>
+            <p class="error" id="logout-error" role="alert"></p>
+            <button type="button" class="quiet login-button" id="logout">退出本系统</button>
+            <p class="notice">退出仅清除本系统会话，学校单点登录可能仍然有效。</p>
+          </div>
+          <div id="failure" hidden>
+            <h2>暂时无法确认认证状态</h2>
+            <p class="muted">请检查网络连接后重试。请勿在本站输入密码。</p>
+            <button type="button" class="primary login-button" id="retry">重新检查</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>南昌大学学生成果填报系统 · 统一认证联调</footer>
+</body>
+</html>

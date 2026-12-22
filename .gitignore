@@ -1,0 +1,11 @@
+node_modules/
+data/*.json
+data/*.tmp
+*.proofs/
+.env
+.env.*
+*.env
+*.pem
+*.key
+config/sso.json
+npm-debug.log*

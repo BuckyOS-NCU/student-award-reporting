@@ -1,0 +1,40 @@
+# 统一认证业务测试入口。只转发成果系统本身的静态页和业务接口。
+location = /student-achievements-test { return 308 /student-award-reporting/; }
+location ^~ /student-achievements-test/ { return 308 /student-award-reporting/; }
+location = /student-award-reporting { return 308 /student-award-reporting/; }
+location ^~ /student-award-reporting/ {
+    access_log off;
+    error_log /dev/null crit;
+    if ($scheme != https) { return 403; }
+    if ($server_port != 443) { return 403; }
+    if ($host != 139.196.234.199) { return 421; }
+    if ($http_host != 139.196.234.199) { return 421; }
+    if ($uri !~ "^/student-award-reporting/(?:index\\.html|app\\.js|styles\\.css|(?:campus|mark)\\.svg|api/(?:config|session|logout|role-switch|auth/(?:login|callback)|records(?:/[A-Za-z0-9_-]+(?:/submit)?)?|reviews(?:/[A-Za-z0-9_-]+)?|proofs/[A-Za-z0-9_-]+|export/(?:competition|sports|paper|patent)))?$") { return 404; }
+
+    set $achievement_cookies "";
+    set $achievement_separator "";
+    if ($http_cookie ~ "(?:^|;[[:blank:]]*)achievement_sso=([A-Za-z0-9_-]{1,256})(?:;|$)") {
+        set $achievement_cookies "achievement_sso=$1";
+        set $achievement_separator "; ";
+    }
+    if ($http_cookie ~ "(?:^|;[[:blank:]]*)achievement_flow=([A-Za-z0-9_-]{1,256})(?:;|$)") {
+        set $achievement_cookies "${achievement_cookies}${achievement_separator}achievement_flow=$1";
+    }
+
+    # 10 MB PDF plus form data. All non-file payloads remain limited to 64 KB in the app.
+    client_max_body_size 11m;
+    proxy_cache off;
+    proxy_buffering off;
+    proxy_pass http://127.0.0.1:6722/;
+    proxy_pass_request_headers off;
+    proxy_set_header Host 139.196.234.199;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Content-Type $content_type;
+    proxy_set_header Content-Length $content_length;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header Accept $http_accept;
+    proxy_set_header X-CSRF-Token $http_x_csrf_token;
+    proxy_set_header Cookie $achievement_cookies;
+    proxy_redirect off;
+}

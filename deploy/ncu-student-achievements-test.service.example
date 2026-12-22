@@ -1,0 +1,41 @@
+# 仅作独立测试服务示例，尚未应用。先准备专用用户、受保护的配置和已验证的版本目录。
+[Unit]
+Description=Student achievements isolated trial
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ncu-student-achievements-test
+Group=ncu-student-achievements-test
+WorkingDirectory=/opt/ncu-student-achievements-test/current
+StateDirectory=ncu-student-achievements-test
+StateDirectoryMode=0700
+UMask=0077
+Environment=NODE_ENV=production
+Environment=APP_MODE=trial
+Environment=HOST=127.0.0.1
+Environment=PORT=6722
+Environment=COOKIE_SECURE=true
+Environment=COOKIE_PATH=/student-achievements-test/
+Environment=PUBLIC_ORIGIN=https://139.196.234.199
+Environment=DATA_PATH=/var/lib/ncu-student-achievements-test/trial-records.json
+Environment=TEMPLATE_DIRECTORY=/opt/ncu-student-achievements-test/current/templates
+Environment=DEMO_EXPORT_STATUSES=approved
+EnvironmentFile=/etc/ncu-student-achievements-test/trial.env
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

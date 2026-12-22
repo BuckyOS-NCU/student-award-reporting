@@ -1,0 +1,31 @@
+.signin { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+.signin .muted { font-size: 15px; line-height: 1.85; margin-top: 12px; }
+.signin .notice { line-height: 1.85; }
+.signin strong { font-family: system-ui, sans-serif; color: var(--ink); white-space: nowrap; }
+#sso-login { display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600; border-radius: 8px; margin-top: 26px; }
+#verified h2 { display: flex; align-items: center; gap: 9px; }
+.verification { display: grid; gap: 9px; margin: 20px 0; padding: 14px 18px; background: #f4f7fc; border-radius: 10px; }
+.verification div { display: flex; justify-content: space-between; gap: 12px; }
+.verification dt { color: var(--muted); flex-shrink: 0; }
+.verification dd { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+#masked-id { font-variant-numeric: tabular-nums; letter-spacing: .07em; }
+#verified:has(#management:not([hidden])) .verification { grid-template-columns: minmax(0, 1fr); }
+.management-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#management-details { margin: 8px 0 0; grid-template-columns: minmax(0, 1fr); }
+#management-details div { align-items: baseline; }
+#management .muted { font-size: 14px; }
+#management-message:empty { display: none; }
+#active-sessions { font-variant-numeric: tabular-nums; }
+.feedback { margin-top: 14px; font-size: 14px; color: #14604b; }
+@media (max-width: 740px) {
+  .signin { min-height: 220px; }
+  .signin .muted { font-size: 14px; }
+  #verified h2 { gap: 6px; }
+  #sso-login { margin-top: 20px; }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 15px; }
+  #environment { font-size: 12px; padding: 3px 7px; }
+  .signin h2 { font-size: 20px; }
+  .verification { padding: 13px 14px; }
+}
