@@ -99,6 +99,7 @@ test('统一认证学生可填写成果，提交记录按认证主体隔离，�
   assert.equal(config.mode, 'sso-trial');
   assert.equal(config.demoData, undefined);
   assert.equal(config.ssoReady, true);
+  assert.equal(JSON.parse((await api('/api/health')).text).demoData, false);
   const first = await begin();
   const firstResponse = await api(first.path, first.cookie);
   const firstCookie = secureCookie(firstResponse, 'achievement_sso');
