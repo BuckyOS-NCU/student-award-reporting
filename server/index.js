@@ -108,7 +108,7 @@ export async function createApp({
       response.writeHead(200, { 'Content-Type': `${file[1]}; charset=utf-8` });
       return response.end(bytes);
     }
-    if (path === '/api/health' && method === 'GET') return json(response, 200, { ok: true, service: 'student-achievement-reporting', mode, demoData: mode !== 'sso' });
+    if (path === '/api/health' && method === 'GET') return json(response, 200, { ok: true, service: 'student-achievement-reporting', mode, demoData: mode === 'demo' });
     const ssoBusinessPath = ssoTrial && path.startsWith('/api/') &&
       !['/api/config', '/api/session', '/api/logout', '/api/role-switch', '/api/auth/login', '/api/auth/callback'].includes(path) &&
       !path.startsWith('/api/demo/');
