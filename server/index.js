@@ -187,7 +187,7 @@ export async function createApp({
           counselorScope?.students.get(row.ownerSubject) ?? { displayName: '认证学生', studentNo: '认证主体' }]))
         : roster.students;
       const file = await makeWorkbook(type, rows, studentsForExport, templateDirectory);
-      const filename = encodeURIComponent((ssoBusinessPath ? '成果测试-' : '演示-') + achievementTypes[type].template);
+      const filename = encodeURIComponent((ssoBusinessPath ? '成果填报-' : '演示-') + achievementTypes[type].template);
       response.writeHead(200, {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename*=UTF-8''${filename}`

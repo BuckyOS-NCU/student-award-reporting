@@ -214,7 +214,7 @@ export function createSchoolLogin({ publicOrigin, cookiePath, secureCookie, now,
     }
     if (path === '/api/role-switch' && req.method === 'POST') {
       if (!businessEnabled || session.identity !== 'superadmin') {
-        fail(403, 'ROLE_SWITCH_NOT_ALLOWED', '仅限成果系统超级管理员的验收模拟身份。');
+        fail(403, 'ROLE_SWITCH_NOT_ALLOWED', '仅限成果系统超级管理员。');
       }
       if (req.headers.origin !== publicOrigin || req.headers['x-csrf-token'] !== session.csrfToken) {
         fail(403, 'REQUEST_REJECTED', '身份切换校验失败，请刷新重试。');
@@ -222,13 +222,13 @@ export function createSchoolLogin({ publicOrigin, cookiePath, secureCookie, now,
       const record = currentRecord(req);
       const role = url.searchParams.get('role');
       if (!record?.principal || !['student', 'counselor', 'exporter'].includes(role)) {
-        fail(400, 'INVALID_TEST_ROLE', '请选择有效的验收模拟身份。');
+        fail(400, 'INVALID_TEST_ROLE', '请选择有效的工作身份。');
       }
       const rootSubject = record.principal.rootSubject ?? record.principal.subject;
       const studentRole = role === 'student';
-      const displayName = studentRole ? '验收模拟学生' : role === 'exporter' ? '验收统计导出员' : '验收模拟辅导员';
+      const displayName = '成果系统超级管理员';
       const roleLabel = studentRole ? '学生' : role === 'exporter' ? '统计导出员' : '辅导员';
-      const studentNo = studentRole ? '验收模拟学号' : null;
+      const studentNo = studentRole ? '管理员切换身份' : null;
       record.principal = {
         ...record.principal, role, roleLabel,
         subject: studentRole ? digest(`${rootSubject}:acceptance-student`) : rootSubject,

@@ -73,12 +73,11 @@ async function showWorkspace(identity) {
   $('login').hidden = true;
   $('workspace').hidden = $('logout').hidden = $('identity').hidden = false;
   const roleLabel = identity.roleLabel ? ` · ${identity.roleLabel}` : '';
-  $('identity').textContent = identity.businessTest && identity.testPersona
-    ? `${identity.displayName}${roleLabel} · 验收模拟` : `${identity.displayName}${roleLabel}`;
+  $('identity').textContent = `${identity.displayName}${roleLabel}`;
   const exporter = identity.role === 'exporter';
   $('workspace-title').textContent = student() ? '我的成果' : exporter ? '统计导出' : '成果审核';
   const ownInfo = `${identity.displayName}${roleLabel}${identity.studentNo ? ` · ${identity.studentNo}` : ''}`;
-  $('scope').textContent = student() ? ownInfo : `${ownInfo} · 当前测试服务的${exporter ? '统计和导出记录' : '全部提交记录'}`;
+  $('scope').textContent = student() ? ownInfo : `${ownInfo} · 本系统的${exporter ? '统计和导出记录' : '全部提交记录'}`;
   $('main-action').textContent = student() ? '＋ 新增成果' : '导出报表';
   $('search').placeholder = student() ? '搜索成果名称' : '搜索成果名称、姓名或学号';
   $('search').value = '';
@@ -538,7 +537,7 @@ function exportsView() {
     const count = records.filter(r => r.type === key && config.exportStatuses.includes(r.status)).length;
     return `<div class="download"><div>${escape(type.title)}<p class="muted">${count} 条 · 原模板 ${type.fields.length + 3} 列</p></div><button class="quiet" data-export="${key}">下载 Excel</button></div>`;
   }).join('');
-  dialog('导出报表', `<p class="muted">导出当前测试服务中状态为“${names}”的记录。列表筛选不影响导出范围。</p>${rows}`, [['完成', 'quiet', () => panel.close()]]);
+  dialog('导出报表', `<p class="muted">导出本系统中状态为“${names}”的记录。列表筛选不影响导出范围。</p>${rows}`, [['完成', 'quiet', () => panel.close()]]);
   for (const button of panel.querySelectorAll('[data-export]')) {
     button.onclick = () => perform(() => download(`export/${button.dataset.export}`, '成果报表.xlsx'));
   }
@@ -546,11 +545,11 @@ function exportsView() {
 $('main-action').onclick = () => student() ? edit() : exportsView();
 $('role-switch').onclick = () => {
   const choices = [
-    ['学生填报', 'student', '以验收模拟学生身份填写和提交记录'],
-    ['辅导员审核', 'counselor', '以验收模拟辅导员身份退回或通过记录'],
+    ['学生填报', 'student', '查看学生填报工作台'],
+    ['辅导员审核', 'counselor', '查看辅导员审核工作台'],
     ['统计导出', 'exporter', '只查看统计队列并导出 Excel']
   ];
-  dialog('切换验收模拟身份', '<p class="muted">切换只影响本系统测试权限，不改变学校统一认证身份。</p>', choices.map(([label, role, hint]) => [label, 'quiet', async () => {
+  dialog('切换工作身份', '<p class="muted">选择要查看的工作台。</p>', choices.map(([label, role, hint]) => [label, 'quiet', async () => {
     const next = await api(`role-switch?role=${role}`, {}, 'POST');
     panel.close();
     await showWorkspace(next);
@@ -605,16 +604,17 @@ if (channel) channel.onmessage = () => { if (session) signOutView('另一页已�
 try {
   config = await api('config');
   $('environment').textContent = config.mode === 'demo' ? '本地演示' : config.mode === 'trial' ? '隔离测试' : '等待接入';
+  if (config.mode === 'demo') document.querySelector('footer').textContent = '南昌大学学生成果填报系统 · 本地演示环境';
   if (config.mode === 'sso') $('startup').textContent = '学校统一认证尚未接入，演示登录已关闭。';
   else {
     $('startup').hidden = true;
     if (config.mode === 'sso-trial') {
-      $('environment').textContent = '业务测试';
-      document.querySelector('footer').textContent = '南昌大学学生成果填报系统 · 统一认证业务测试';
-      $('workspace-note').textContent = '当前为业务测试，提交内容保存在成果测试服务，仅用于流程验收。';
+      $('environment').textContent = '成果填报与审核';
+      document.querySelector('footer').textContent = '南昌大学学生成果填报系统';
+      $('workspace-note').textContent = '请确保填报内容和证明材料真实、准确。提交后由负责辅导员审核。';
       loginForm?.closest('.signin')?.replaceChildren(Object.assign(document.createElement('div'), { innerHTML: `
-        <h2>学校统一认证体验</h2>
-        <p class="muted">使用学校账号登录后，填写本人获奖信息并提交审核。</p>
+        <h2>学校统一认证登录</h2>
+        <p class="muted">使用本人学校账号登录，学生填写成果，辅导员审核负责学生的提交。</p>
         <a class="primary login-button" href="./api/auth/login">前往学校统一认证</a>
         <p class="notice">请只在 iaa.ncu.edu.cn 页面输入学校账号和密码。</p>` }));
     } else {
