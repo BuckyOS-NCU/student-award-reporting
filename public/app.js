@@ -3,7 +3,7 @@ const panel = $('panel');
 const loginForm = $('demo-login-form');
 const roleSwitch = $('role-switch');
 const fmt = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Shanghai' });
-const actionLabels = { seeded_demo: '演示样例', created: '新建成果', edited: '保存修改', submitted: '提交审核', approve: '审核通过', return: '退回补充' };
+const actionLabels = { seeded_demo: '初始记录', created: '新建成果', edited: '保存修改', submitted: '提交审核', approve: '审核通过', return: '退回补充' };
 const pageSize = 10;
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel(`achievements:${location.pathname}`) : null;
 let config, session, fieldOptions, records = [], students = {}, status = '', page = 0, loading = 0, saving = false;
@@ -603,9 +603,8 @@ $('logout').onclick = async () => {
 if (channel) channel.onmessage = () => { if (session) signOutView('另一页已切换账号，请刷新后继续。'); };
 try {
   config = await api('config');
-  $('environment').textContent = config.mode === 'demo' ? '本地演示' : config.mode === 'trial' ? '隔离测试' : '等待接入';
-  if (config.mode === 'demo') document.querySelector('footer').textContent = '南昌大学学生成果填报系统 · 本地演示环境';
-  if (config.mode === 'sso') $('startup').textContent = '学校统一认证尚未接入，演示登录已关闭。';
+  $('environment').textContent = config.mode === 'demo' ? '本地环境' : config.mode === 'trial' ? '隔离环境' : '等待接入';
+  if (config.mode === 'sso') $('startup').textContent = '学校统一认证尚未接入，本地账号登录已关闭。';
   else {
     $('startup').hidden = true;
     if (config.mode === 'sso-trial') {

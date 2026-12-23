@@ -24,19 +24,19 @@
         </div>
         <div class="signin">
           <h2>账号登录</h2>
-          <p class="muted">选择演示账号，体验对应的工作台。</p>
+          <p class="muted">选择账号身份，进入对应的工作台。</p>
           <form id="demo-login-form" method="post" autocomplete="off">
-            <fieldset><legend class="sr-only">选择演示账号</legend>
-              <label><input type="radio" name="account" value="student-demo" checked><span><strong>学生</strong><small>student-demo</small></span></label>
-              <label><input type="radio" name="account" value="counselor-demo"><span><strong>辅导员</strong><small>counselor-demo</small></span></label>
+            <fieldset><legend class="sr-only">选择账号身份</legend>
+              <label><input type="radio" name="account" value="student-demo" checked><span><strong>学生</strong><small>学生账号</small></span></label>
+              <label><input type="radio" name="account" value="counselor-demo"><span><strong>辅导员</strong><small>辅导员账号</small></span></label>
             </fieldset>
-            <label class="label" for="demo-password">演示密码</label>
-            <div class="password"><input type="password" id="demo-password" autocomplete="off" required maxlength="256" placeholder="请输入演示密码"><button id="reveal" type="button" class="text-btn" aria-label="显示密码">显示</button></div>
-            <div class="hint" id="password-hint" hidden><span>本地体验密码 <code id="password-example"></code></span><button type="button" id="fill-password" class="text-btn">一键填入</button></div>
+            <label class="label" for="demo-password">密码</label>
+            <div class="password"><input type="password" id="demo-password" autocomplete="off" required maxlength="256" placeholder="请输入密码"><button id="reveal" type="button" class="text-btn" aria-label="显示密码">显示</button></div>
+            <div class="hint" id="password-hint" hidden><span>本地登录密码 <code id="password-example"></code></span><button type="button" id="fill-password" class="text-btn">一键填入</button></div>
             <p id="login-error" role="alert" class="error"></p>
             <button class="primary login-button" type="submit">登录</button>
           </form>
-          <p class="notice">仅供虚构数据演示，请勿输入学校账号密码或真实学生信息。</p>
+          <p class="notice">本地账号使用虚构数据，请勿输入学校账号密码或真实学生信息。</p>
         </div>
       </div>
     </section>
